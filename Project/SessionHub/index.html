@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (e) {}
+  </script>
+  <title>SessionHub — Local-First Native macOS Hub for AI CLI Sessions</title>
+  <meta name="description" content="Native Swift macOS app to launch, browse, and safely sync CLI sessions across Claude Code, Codex, Grok, and Antigravity. 100% local-first, zero shadow DB, 3,700+ automated tests.">
+  <meta property="og:title" content="SessionHub — Local-First Native macOS Hub for AI CLI Sessions">
+  <meta property="og:description" content="Launch, browse, and safely sync CLI sessions across Claude Code, Codex, Grok, and Antigravity. Pure Swift, zero shadow database, fail-closed cross-instance sync.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dilrvvr.github.io/Project/SessionHub/">
+  <meta property="og:image" content="https://dilrvvr.github.io/Project/SessionHub/icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SessionHub — Native macOS Hub for AI CLI Sessions">
+  <meta name="twitter:description" content="Pure Swift macOS hub for Claude Code, Codex, Grok & Antigravity. Local-first offline transcripts, fail-closed sync, 3,700+ tests.">
+  <meta name="twitter:image" content="https://dilrvvr.github.io/Project/SessionHub/icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* SessionHub "Paper & Ink" palette tokens (mirrors LauncherBoardPalette.swift) */
+      --bg-light: #faf9f5;
+      --bg-dark: #151412;
+      --sidebar-light: #f0ede6;
+      --sidebar-dark: #12110f;
+      --column-light: #f5f3ee;
+      --column-dark: #181614;
+      --card-light: #f2f0ea;
+      --card-dark: #1c1a17;
+      --surface-light: #fffdf9;
+      --surface-dark: #24211d;
+      --line-light: #e3e1db;
+      --line-dark: #3a3530;
+      --line-hover-light: #cecac4;
+      --line-hover-dark: #5a544d;
+      --fg-light: #2d2a26;
+      --fg-dark: #f6f4f1;
+      --secondary-light: #6d6760;
+      --secondary-dark: #c9c3bb;
+      --tertiary-light: #8d867e;
+      --tertiary-dark: #9c958d;
+      --ink-light: #2d2a26;
+      --ink-dark: #f6f4f1;
+      --on-ink-light: #faf9f5;
+      --on-ink-dark: #151412;
+      --warm-light: #b45f14;
+      --warm-dark: #f0b266;
+      --warm-soft-light: rgba(180, 95, 20, 0.11);
+      --warm-soft-dark: rgba(240, 178, 102, 0.15);
+      --warm-line-light: rgba(180, 95, 20, 0.30);
+      --warm-line-dark: rgba(240, 178, 102, 0.28);
+      --good-light: #0b7a56;
+      --good-dark: #5eead4;
+      --good-bar-light: #10b981;
+      --good-bar-dark: #0fae78;
+      --good-soft-light: rgba(16, 185, 129, 0.12);
+      --good-soft-dark: rgba(15, 174, 120, 0.16);
+      --warn-bar-light: #d99b0a;
+      --warn-bar-dark: #ffd862;
+      --bad-light: #b4432f;
+      --bad-dark: #f08a7a;
+      --bad-soft-light: rgba(198, 87, 70, 0.12);
+      --bad-soft-dark: rgba(207, 75, 58, 0.20);
+      --api-light: #7a3fc2;
+      --api-dark: #c99af5;
+      --api-soft-light: rgba(122, 63, 194, 0.11);
+      --api-soft-dark: rgba(201, 154, 245, 0.15);
+      --code-bg-light: rgba(45, 42, 38, 0.055);
+      --code-bg-dark: rgba(246, 244, 241, 0.065);
+      --track-light: rgba(45, 42, 38, 0.09);
+      --track-dark: rgba(246, 244, 241, 0.10);
+      --shadow-light: 0 18px 46px -22px rgba(45, 42, 38, 0.22), 0 2px 8px -2px rgba(45, 42, 38, 0.08);
+      --shadow-dark: 0 22px 54px -20px rgba(0, 0, 0, 0.65), 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+
+      /* Fallback defaults for browsers without light-dark() */
+      --bg: var(--bg-light);
+      --sidebar: var(--sidebar-light);
+      --column: var(--column-light);
+      --card: var(--card-light);
+      --surface: var(--surface-light);
+      --line: var(--line-light);
+      --line-hover: var(--line-hover-light);
+      --fg: var(--fg-light);
+      --secondary: var(--secondary-light);
+      --tertiary: var(--tertiary-light);
+      --ink: var(--ink-light);
+      --on-ink: var(--on-ink-light);
+      --warm: var(--warm-light);
+      --warm-soft: var(--warm-soft-light);
+      --warm-line: var(--warm-line-light);
+      --good: var(--good-light);
+      --good-bar: var(--good-bar-light);
+      --good-soft: var(--good-soft-light);
+      --warn-bar: var(--warn-bar-light);
+      --bad: var(--bad-light);
+      --bad-soft: var(--bad-soft-light);
+      --api: var(--api-light);
+      --api-soft: var(--api-soft-light);
+      --code-bg: var(--code-bg-light);
+      --track: var(--track-light);
+      --shadow: var(--shadow-light);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --max-w: 1080px;
+    }
+
+    /* Reflect explicit <meta name="color-scheme"> override back into CSS */
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        --bg: var(--bg-dark);
+        --sidebar: var(--sidebar-dark);
+        --column: var(--column-dark);
+        --card: var(--card-dark);
+        --surface: var(--surface-dark);
+        --line: var(--line-dark);
+        --line-hover: var(--line-hover-dark);
+        --fg: var(--fg-dark);
+        --secondary: var(--secondary-dark);
+        --tertiary: var(--tertiary-dark);
+        --ink: var(--ink-dark);
+        --on-ink: var(--on-ink-dark);
+        --warm: var(--warm-dark);
+        --warm-soft: var(--warm-soft-dark);
+        --warm-line: var(--warm-line-dark);
+        --good: var(--good-dark);
+        --good-bar: var(--good-bar-dark);
+        --good-soft: var(--good-soft-dark);
+        --warn-bar: var(--warn-bar-dark);
+        --bad: var(--bad-dark);
+        --bad-soft: var(--bad-soft-dark);
+        --api: var(--api-dark);
+        --api-soft: var(--api-soft-dark);
+        --code-bg: var(--code-bg-dark);
+        --track: var(--track-dark);
+        --shadow: var(--shadow-dark);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      --bg: var(--bg-dark);
+      --sidebar: var(--sidebar-dark);
+      --column: var(--column-dark);
+      --card: var(--card-dark);
+      --surface: var(--surface-dark);
+      --line: var(--line-dark);
+      --line-hover: var(--line-hover-dark);
+      --fg: var(--fg-dark);
+      --secondary: var(--secondary-dark);
+      --tertiary: var(--tertiary-dark);
+      --ink: var(--ink-dark);
+      --on-ink: var(--on-ink-dark);
+      --warm: var(--warm-dark);
+      --warm-soft: var(--warm-soft-dark);
+      --warm-line: var(--warm-line-dark);
+      --good: var(--good-dark);
+      --good-bar: var(--good-bar-dark);
+      --good-soft: var(--good-soft-dark);
+      --warn-bar: var(--warn-bar-dark);
+      --bad: var(--bad-dark);
+      --bad-soft: var(--bad-soft-dark);
+      --api: var(--api-dark);
+      --api-soft: var(--api-soft-dark);
+      --code-bg: var(--code-bg-dark);
+      --track: var(--track-dark);
+      --shadow: var(--shadow-dark);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --sidebar: light-dark(var(--sidebar-light), var(--sidebar-dark));
+        --column: light-dark(var(--column-light), var(--column-dark));
+        --card: light-dark(var(--card-light), var(--card-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --line: light-dark(var(--line-light), var(--line-dark));
+        --line-hover: light-dark(var(--line-hover-light), var(--line-hover-dark));
+        --fg: light-dark(var(--fg-light), var(--fg-dark));
+        --secondary: light-dark(var(--secondary-light), var(--secondary-dark));
+        --tertiary: light-dark(var(--tertiary-light), var(--tertiary-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --on-ink: light-dark(var(--on-ink-light), var(--on-ink-dark));
+        --warm: light-dark(var(--warm-light), var(--warm-dark));
+        --warm-soft: light-dark(var(--warm-soft-light), var(--warm-soft-dark));
+        --warm-line: light-dark(var(--warm-line-light), var(--warm-line-dark));
+        --good: light-dark(var(--good-light), var(--good-dark));
+        --good-bar: light-dark(var(--good-bar-light), var(--good-bar-dark));
+        --good-soft: light-dark(var(--good-soft-light), var(--good-soft-dark));
+        --warn-bar: light-dark(var(--warn-bar-light), var(--warn-bar-dark));
+        --bad: light-dark(var(--bad-light), var(--bad-dark));
+        --bad-soft: light-dark(var(--bad-soft-light), var(--bad-soft-dark));
+        --api: light-dark(var(--api-light), var(--api-dark));
+        --api-soft: light-dark(var(--api-soft-light), var(--api-soft-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --track: light-dark(var(--track-light), var(--track-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      accent-color: var(--warm);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      font-size: 0.875em;
+      background: var(--code-bg);
+      padding: 0.14em 0.42em;
+      border-radius: 5px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -60px;
+      background: var(--ink);
+      color: var(--on-ink);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.875rem;
+      font-weight: 600;
+      z-index: 200;
+    }
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    /* Language switching (pure attribute driven) */
+    html[data-lang="en"] [data-i18n="zh"],
+    html[data-lang="zh"] [data-i18n="en"] {
+      display: none !important;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      font-size: 0.98rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.875rem;
+      color: var(--secondary);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--fg);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--line-hover);
+    }
+
+    .chip-btn:focus-visible,
+    .btn:focus-visible,
+    a:focus-visible,
+    button:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--warm);
+      outline-offset: 2px;
+    }
+
+    /* Two-state theme toggle option visibility driven by CSS (works even without JS) */
+    .theme-toggle .option-to-light { display: none; }
+    .theme-toggle .option-to-dark { display: inline-flex; align-items: center; gap: 5px; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .option-to-dark {
+        display: none;
+      }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .option-to-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .option-to-dark {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .option-to-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .option-to-light {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .option-to-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Layout container */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px 84px;
+    }
+
+    section {
+      padding-top: 64px;
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: 52px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      box-shadow: 0 10px 26px -12px rgba(45, 42, 38, 0.35);
+      flex: none;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 550;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--secondary);
+    }
+
+    .pill-warm {
+      background: var(--warm-soft);
+      border-color: var(--warm-line);
+      color: var(--warm);
+    }
+
+    .pill-good {
+      background: var(--good-soft);
+      border-color: transparent;
+      color: var(--good);
+    }
+
+    .pill-api {
+      background: var(--api-soft);
+      border-color: transparent;
+      color: var(--api);
+    }
+
+    .pill-bad {
+      background: var(--bad-soft);
+      border-color: transparent;
+      color: var(--bad);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4.4vw, 3.15rem);
+      line-height: 1.12;
+      letter-spacing: -0.032em;
+      font-weight: 700;
+      max-width: 19ch;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      color: var(--secondary);
+      max-width: 66ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 580;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--line-hover);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--on-ink);
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    /* Metrics strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .metric-label {
+      margin-top: 4px;
+      font-size: 0.8125rem;
+      color: var(--secondary);
+    }
+
+    /* Section headers */
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--warm);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.8vw, 2rem);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--secondary);
+      max-width: 68ch;
+      font-size: 0.95rem;
+    }
+
+    /* Interactive Tabbed App Preview (follows modern-web-guidance `tabs`) */
+    .preview-tabs-shell {
+      display: grid;
+      gap: 14px;
+    }
+
+    .tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1px;
+    }
+
+    .tablist button[role="tab"] {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 10px 14px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 560;
+      color: var(--secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tablist button[role="tab"]:hover {
+      color: var(--fg);
+    }
+
+    .tablist button[role="tab"][aria-selected="true"] {
+      color: var(--fg);
+    }
+
+    /* Non-color selection indicator safe in Forced Colors Mode (WCAG 1.4.1) */
+    .tablist button[role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0 8px;
+      border-block-end: 2.5px solid var(--warm);
+    }
+
+    /* Stack panels in a single grid cell so hidden=until-found panels leave zero gap */
+    .tab-panels {
+      display: grid;
+    }
+
+    .tab-panels > [role="tabpanel"] {
+      grid-area: 1 / 1;
+      /* No padding, border, margin, or background on panel itself (hidden=until-found gotcha) */
+    }
+
+    /* macOS Window Frame inside .tab-panel-inner */
+    .mac-window {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .mac-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.8125rem;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .traffic-lights span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: block;
+    }
+    .tl-red { background: #ff5f57; }
+    .tl-yellow { background: #febc2e; }
+    .tl-green { background: #28c840; }
+
+    .segmented-mock {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      gap: 2px;
+      font-size: 0.76rem;
+    }
+
+    .segmented-mock span {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      color: var(--secondary);
+      font-weight: 520;
+    }
+
+    .segmented-mock span.active {
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .window-body {
+      display: grid;
+      grid-template-columns: 196px minmax(0, 1fr);
+      min-height: 410px;
+    }
+
+    .mock-sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .mock-nav-group {
+      display: grid;
+      gap: 3px;
+    }
+
+    .mock-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .mock-nav-item.active {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .mock-nav-count {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--tertiary);
+    }
+
+    .mock-content {
+      padding: 18px 20px;
+      background: var(--bg);
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .mock-setup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--secondary);
+    }
+
+    .mock-setup-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .launcher-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .instance-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: space-between;
+    }
+
+    .instance-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .instance-name {
+      font-weight: 640;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+
+    .instance-path {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      margin-top: 2px;
+    }
+
+    .quota-rows {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quota-row {
+      display: grid;
+      gap: 4px;
+      font-size: 0.74rem;
+    }
+
+    .quota-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quota-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .quota-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--good-bar);
+    }
+
+    .quota-fill.warn {
+      background: var(--warn-bar);
+    }
+
+    .instance-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--line);
+    }
+
+    .mock-btn-ink {
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: var(--on-ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .mock-btn-ghost {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 0.73rem;
+    }
+
+    /* Transcript split preview */
+    .split-preview {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr);
+      min-height: 410px;
+    }
+
+    .session-col {
+      background: var(--column);
+      border-right: 1px solid var(--line);
+      padding: 12px 10px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+      font-size: 0.78rem;
+    }
+
+    .dir-group {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--warm-soft);
+      border: 1px solid var(--warm-line);
+      color: var(--warm);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .session-row {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      display: grid;
+      gap: 5px;
+    }
+
+    .session-row.selected {
+      background: var(--surface);
+      border-color: var(--line);
+    }
+
+    .session-title {
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.3;
+    }
+
+    .session-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.68rem;
+    }
+
+    .transcript-col {
+      padding: 16px 20px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      background: var(--bg);
+    }
+
+    .transcript-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.8rem;
+    }
+
+    .msg-user {
+      justify-self: end;
+      max-width: 82%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.82rem;
+    }
+
+    .process-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.74rem;
+      color: var(--secondary);
+      width: fit-content;
+    }
+
+    .msg-assistant {
+      display: grid;
+      gap: 8px;
+      font-size: 0.83rem;
+    }
+
+    .mock-code {
+      margin: 0;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: var(--fg);
+    }
+
+    .mock-code .kw { color: var(--api); font-weight: 560; }
+    .mock-code .fn { color: var(--warm); }
+    .mock-code .cm { color: var(--tertiary); }
+
+    .msg-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--tertiary);
+    }
+
+    .composer-mock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px 8px 13px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--tertiary);
+    }
+
+    /* Sync Pipeline preview */
+    .sync-canvas {
+      padding: 22px 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pipe-step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 650;
+      color: var(--warm);
+    }
+
+    .pipe-step h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.3;
+    }
+
+    .pipe-step p {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--secondary);
+    }
+
+    .safety-banner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .safety-box {
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 0.82rem;
+    }
+
+    .safety-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+    }
+
+    .safety-box p {
+      margin: 0;
+      color: var(--secondary);
+    }
+
+    /* Responsive Table (follows modern-web-guidance `responsive-table`) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .storage-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    .storage-table caption {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--secondary);
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .storage-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--sidebar);
+    }
+
+    .storage-table th,
+    .storage-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .storage-table thead th {
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .storage-table tbody tr:last-child th,
+    .storage-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .storage-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    @container (width < 660px) {
+      .storage-table,
+      .storage-table tbody,
+      .storage-table tr,
+      .storage-table th,
+      .storage-table td {
+        display: block;
+      }
+
+      .storage-table thead {
+        display: none;
+      }
+
+      .storage-table tr {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+
+      .storage-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .storage-table td {
+        border-bottom: 0;
+        padding: 8px 15px;
+      }
+
+      .storage-table td::before {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--tertiary);
+        margin-bottom: 2px;
+      }
+
+      .storage-table {
+        --label-2: "Native On-Disk Source";
+        --label-3: "Read / Write Boundary";
+        --label-4: "Credentials";
+      }
+
+      html[data-lang="zh"] .storage-table {
+        --label-2: "原生磁盘数据源";
+        --label-3: "读写边界";
+        --label-4: "凭据读取";
+      }
+
+      .storage-table td:nth-child(2)::before { content: var(--label-2) ": "; }
+      .storage-table td:nth-child(3)::before { content: var(--label-3) ": "; }
+      .storage-table td:nth-child(4)::before { content: var(--label-4) ": "; }
+    }
+
+    /* Architecture & Feature Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .feature-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--warm);
+      font-weight: 600;
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--secondary);
+    }
+
+    /* Roadmap list */
+    .roadmap-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .roadmap-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .roadmap-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .roadmap-item h3 {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .roadmap-item p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 20px 56px;
+      background: var(--sidebar);
+    }
+
+    .footer-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 0.85rem;
+      color: var(--secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--fg);
+      font-weight: 540;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--line-hover);
+    }
+
+    .footer-links a:hover {
+      text-decoration-color: var(--warm);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .metrics-grid,
+      .launcher-cards,
+      .pipeline-steps,
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .window-body,
+      .split-preview {
+        grid-template-columns: 1fr;
+      }
+      .mock-sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .mock-nav-group {
+        display: flex;
+        gap: 6px;
+      }
+      .session-col {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .metrics-grid,
+      .launcher-cards,
+      .pipeline-steps,
+      .card-grid,
+      .card-grid-2,
+      .roadmap-grid,
+      .safety-banner {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding-top: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <img src="./icon.png" alt="SessionHub app icon" width="28" height="28">
+        <span>SessionHub</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#preview"><span data-i18n="en">Preview</span><span data-i18n="zh">界面预览</span></a>
+        <a href="#storage"><span data-i18n="en">Storage Matrix</span><span data-i18n="zh">底层数据源</span></a>
+        <a href="#architecture"><span data-i18n="en">Sync &amp; State</span><span data-i18n="zh">同步与状态</span></a>
+        <a href="#roadmap"><span data-i18n="en">v1.0 &amp; Devin</span><span data-i18n="zh">v1.0 路线</span></a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="chip-btn" id="lang-toggle" aria-label="Toggle language">
+          <span data-i18n="en">中文</span>
+          <span data-i18n="zh">EN</span>
+        </button>
+        <button type="button" class="chip-btn theme-toggle" id="theme-toggle">
+          <span class="option-to-dark">
+            <span aria-hidden="true">☾</span>
+            <span data-i18n="en">Dark</span>
+            <span data-i18n="zh">深色</span>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+          <span class="option-to-light">
+            <span aria-hidden="true">☀</span>
+            <span data-i18n="en">Light</span>
+            <span data-i18n="zh">浅色</span>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top">
+      <div class="hero-top">
+        <img class="hero-icon" src="./icon.png" alt="SessionHub macOS icon" width="68" height="68" fetchpriority="high">
+        <div class="eyebrow-row">
+          <span class="pill pill-warm"><span class="dot" aria-hidden="true"></span><span data-i18n="en">Public Preview · v1.0.0 Pre-Release</span><span data-i18n="zh">公开预览 · v1.0.0 发布前</span></span>
+          <span class="pill">macOS 14+ · Pure Swift</span>
+          <span class="pill pill-good"><span data-i18n="en">100% Local-First</span><span data-i18n="zh">100% 本地优先</span></span>
+        </div>
+      </div>
+
+      <h1>
+        <span data-i18n="en">One native macOS hub for all your AI coding CLI sessions.</span>
+        <span data-i18n="zh">统一管理四家 AI 编程 CLI 会话的原生 macOS 应用。</span>
+      </h1>
+
+      <p class="hero-sub">
+        <span data-i18n="en">Launch multi-instance workspaces, track subscription quotas, browse full offline transcripts, and safely sync history across <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Grok</strong>, and <strong>Antigravity</strong> — built in pure Swift with zero shadow database and zero third-party Swift dependencies.</span>
+        <span data-i18n="zh">在一个原生 macOS 应用里统一启动多实例工作区、查看订阅额度、离线浏览完整转录并安全同步跨实例历史——覆盖 <strong>Claude Code</strong>、<strong>Codex</strong>、<strong>Grok</strong> 与 <strong>Antigravity</strong>。纯 Swift 实现，不建影子数据库，零第三方 Swift 库依赖。</span>
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#preview">
+          <span data-i18n="en">Explore Interactive Preview</span>
+          <span data-i18n="zh">查看交互界面预览</span>
+        </a>
+        <a class="btn" href="#architecture">
+          <span data-i18n="en">Offline Sync &amp; State Architecture</span>
+          <span data-i18n="zh">离线同步与状态架构</span>
+        </a>
+        <a class="btn" href="https://github.com/Dilrvvr" target="_blank" rel="noopener noreferrer">
+          <span>GitHub @Dilrvvr ↗</span>
+        </a>
+      </div>
+
+      <div class="metrics-grid" aria-label="Key technical metrics">
+        <div class="metric-card">
+          <div class="metric-value">4 CLIs</div>
+          <div class="metric-label">
+            <span data-i18n="en">Claude · Codex · Grok · Antigravity</span>
+            <span data-i18n="zh">Claude · Codex · Grok · Antigravity</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">3,700+</div>
+          <div class="metric-label">
+            <span data-i18n="en">Automated tests (Kit + App suites)</span>
+            <span data-i18n="zh">自动化测试（内核 + 应用套件）</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">0 Deps</div>
+          <div class="metric-label">
+            <span data-i18n="en">Pure Swift + bundled offline Shiki/Mermaid</span>
+            <span data-i18n="zh">纯 Swift + 内置离线 Shiki/Mermaid</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">10 Terminals</div>
+          <div class="metric-label">
+            <span data-i18n="en">Terminal, iTerm2, Ghostty, WezTerm, kitty…</span>
+            <span data-i18n="zh">内置 10 款终端 + 自定义自动化模板</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Preview -->
+    <section id="preview" aria-labelledby="preview-heading">
+      <div class="section-head">
+        <span class="section-kicker"><span data-i18n="en">Interactive UI Preview</span><span data-i18n="zh">界面与交互预览</span></span>
+        <h2 id="preview-heading">
+          <span data-i18n="en">Designed in Paper &amp; Ink for macOS</span>
+          <span data-i18n="zh">纸墨暖灰配色，为 macOS 原生打造</span>
+        </h2>
+        <p>
+          <span data-i18n="en">An interactive preview built with SessionHub’s exact light/dark palette and layout hierarchy (using sanitized sample data). Switch tabs or toggle Light/Dark above to inspect each workspace.</span>
+          <span data-i18n="zh">使用 SessionHub 实际的「纸墨雅集」深浅色板与布局结构还原的交互预览（已采用脱敏示例数据）。点击下方标签页或右上角深浅色开关即可切换体验。</span>
+        </p>
+      </div>
+
+      <div class="preview-tabs-shell">
+        <div class="tablist" role="tablist" aria-label="SessionHub preview views">
+          <button type="button" role="tab" id="tab-launcher" aria-selected="true" tabindex="0">
+            <span data-i18n="en">Launcher Board &amp; Quotas</span>
+            <span data-i18n="zh">启动器卡片与额度</span>
+          </button>
+          <button type="button" role="tab" id="tab-transcript" aria-selected="false" tabindex="-1">
+            <span data-i18n="en">Session Browser &amp; Offline Transcript</span>
+            <span data-i18n="zh">会话浏览与离线转录</span>
+          </button>
+          <button type="button" role="tab" id="tab-sync" aria-selected="false" tabindex="-1">
+            <span data-i18n="en">Fail-Closed Sync &amp; Live-CLI Safety</span>
+            <span data-i18n="zh">防冲突同步与活跃进程保护</span>
+          </button>
+        </div>
+
+        <div class="tab-panels">
+          <!-- Panel 1: Launcher Board -->
+          <div role="tabpanel" id="panel-launcher" aria-labelledby="tab-launcher" tabindex="0">
+            <div class="mac-window">
+              <div class="mac-titlebar">
+                <div class="traffic-lights" aria-hidden="true">
+                  <span class="tl-red"></span>
+                  <span class="tl-yellow"></span>
+                  <span class="tl-green"></span>
+                </div>
+                <div class="segmented-mock" aria-label="Platform selector preview">
+                  <span class="active">Claude</span>
+                  <span>Codex</span>
+                  <span>Grok</span>
+                  <span>Antigravity</span>
+                  <span>ShortCut</span>
+                </div>
+                <span class="pill">⌃⌥L Quick Launch</span>
+              </div>
+
+              <div class="window-body">
+                <aside class="mock-sidebar" aria-label="App sidebar preview">
+                  <div class="mock-nav-group">
+                    <div class="mock-nav-item active"><span>Launcher</span><span class="mock-nav-count">4</span></div>
+                    <div class="mock-nav-item"><span>Claude</span><span class="mock-nav-count">148</span></div>
+                    <div class="mock-nav-item"><span>Codex</span><span class="mock-nav-count">92</span></div>
+                    <div class="mock-nav-item"><span>Grok</span><span class="mock-nav-count">34</span></div>
+                    <div class="mock-nav-item"><span>Antigravity</span><span class="mock-nav-count">61</span></div>
+                    <div class="mock-nav-item"><span>Trash</span><span class="mock-nav-count">7</span></div>
+                  </div>
+                  <div class="mock-nav-group">
+                    <div class="mock-nav-item"><span>Settings</span><span class="mock-nav-count">⌘,</span></div>
+                  </div>
+                </aside>
+
+                <div class="mock-content">
+                  <div class="mock-setup-bar">
+                    <span>Dir</span>
+                    <span class="mock-setup-chip">~/Projects/sessionhub</span>
+                    <span>Model</span>
+                    <span class="mock-setup-chip">opus (claude-opus)</span>
+                    <span>Effort</span>
+                    <span class="mock-setup-chip">high</span>
+                    <span>Terminal</span>
+                    <span class="mock-setup-chip">Ghostty</span>
+                  </div>
+
+                  <div class="launcher-cards">
+                    <article class="instance-card">
+                      <div>
+                        <div class="instance-head">
+                          <div>
+                            <div class="instance-name">default</div>
+                            <div class="instance-path">~/.claude</div>
+                          </div>
+                          <span class="pill pill-good">Max</span>
+                        </div>
+                      </div>
+                      <div class="quota-rows">
+                        <div class="quota-row">
+                          <div class="quota-meta"><span>5h window</span><span>78% left · 2h 14m</span></div>
+                          <div class="quota-track"><div class="quota-fill" style="width: 78%;"></div></div>
+                        </div>
+                        <div class="quota-row">
+                          <div class="quota-meta"><span>Weekly</span><span>64% left · Thu</span></div>
+                          <div class="quota-track"><div class="quota-fill" style="width: 64%;"></div></div>
+                        </div>
+                      </div>
+                      <div class="instance-footer">
+                        <span class="mock-btn-ghost">Copy cmd</span>
+                        <span class="mock-btn-ink">Launch</span>
+                      </div>
+                    </article>
+
+                    <article class="instance-card">
+                      <div>
+                        <div class="instance-head">
+                          <div>
+                            <div class="instance-name">work</div>
+                            <div class="instance-path">~/.claude-work</div>
+                          </div>
+                          <span class="pill pill-warm">Pro</span>
+                        </div>
+                      </div>
+                      <div class="quota-rows">
+                        <div class="quota-row">
+                          <div class="quota-meta"><span>5h window</span><span>31% left · 48m</span></div>
+                          <div class="quota-track"><div class="quota-fill warn" style="width: 31%;"></div></div>
+                        </div>
+                        <div class="quota-row">
+                          <div class="quota-meta"><span>Weekly</span><span>82% left · Mon</span></div>
+                          <div class="quota-track"><div class="quota-fill" style="width: 82%;"></div></div>
+                        </div>
+                      </div>
+                      <div class="instance-footer">
+                        <span class="mock-btn-ghost">Copy cmd</span>
+                        <span class="mock-btn-ink">Launch</span>
+                      </div>
+                    </article>
+
+                    <article class="instance-card">
+                      <div>
+                        <div class="instance-head">
+                          <div>
+                            <div class="instance-name">console-api</div>
+                            <div class="instance-path">~/.claude-api</div>
+                          </div>
+                          <span class="pill pill-api">API</span>
+                        </div>
+                      </div>
+                      <div class="quota-rows">
+                        <div class="quota-row">
+                          <div class="quota-meta"><span>Billing</span><span>Pay-as-you-go</span></div>
+                          <div class="quota-meta"><span>Wrapper</span><code>claude-api</code></div>
+                        </div>
+                      </div>
+                      <div class="instance-footer">
+                        <span class="mock-btn-ghost">Copy cmd</span>
+                        <span class="mock-btn-ink">Launch</span>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Session Browser & Transcript -->
+          <div role="tabpanel" id="panel-transcript" aria-labelledby="tab-transcript" hidden="until-found">
+            <div class="mac-window">
+              <div class="mac-titlebar">
+                <div class="traffic-lights" aria-hidden="true">
+                  <span class="tl-red"></span>
+                  <span class="tl-yellow"></span>
+                  <span class="tl-green"></span>
+                </div>
+                <span style="font-weight: 600;">Claude Sessions · 2 instances</span>
+                <div style="display: flex; gap: 6px;">
+                  <span class="pill">Sync All</span>
+                  <span class="pill">⌘R Refresh</span>
+                </div>
+              </div>
+
+              <div class="split-preview">
+                <div class="session-col">
+                  <div class="dir-group">
+                    <span>~/Projects/sessionhub</span>
+                    <span>12</span>
+                  </div>
+                  <div class="session-row selected">
+                    <div class="session-title">Harden TranscriptSync fork detection &amp; atomic swap</div>
+                    <div class="session-badges">
+                      <span class="pill pill-good">In Sync</span>
+                      <span class="pill">default + work</span>
+                    </div>
+                  </div>
+                  <div class="session-row">
+                    <div class="session-title">Add Terminal slot race guard with kernel start time</div>
+                    <div class="session-badges">
+                      <span class="pill pill-warm">Needs Sync</span>
+                      <span class="pill">work</span>
+                    </div>
+                  </div>
+                  <div class="session-row">
+                    <div class="session-title">Benchmark zstd rollout reader on 100MB logs</div>
+                    <div class="session-badges">
+                      <span class="pill">Indexed in App</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="transcript-col">
+                  <div class="transcript-header">
+                    <div>
+                      <strong>Harden TranscriptSync fork detection</strong>
+                      <div class="msg-meta">session_9f2a… · Offline WKWebView · Bundled Shiki 4.5 + Mermaid 11.17</div>
+                    </div>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                      <span class="mock-btn-ghost">Process</span>
+                      <span class="mock-btn-ink">Resume ▾</span>
+                    </div>
+                  </div>
+
+                  <div class="msg-user">
+                    Verify that trailing <code>last-prompt</code> and <code>mode</code> markers don’t trigger false fork conflicts when resuming across <code>CLAUDE_CONFIG_DIR</code> roots.
+                  </div>
+
+                  <div class="process-capsule">
+                    <span class="dot" style="color: var(--good);" aria-hidden="true"></span>
+                    <span>Execution timeline · 6 tool steps · 3 files edited · 4.2s · 0 failures</span>
+                  </div>
+
+                  <div class="msg-assistant">
+                    <div>Updated <code>TranscriptSync.transcriptIsPrefix(older:newer:)</code> to strip only trailing resume markers while keeping mid-history records byte-strict:</div>
+                    <pre class="mock-code"><span class="kw">let</span> trimmedOlder = <span class="fn">strippingResumeMarkerTail</span>(olderLines)
+<span class="kw">guard</span> trimmedOlder.count &lt;= newerLines.count <span class="kw">else</span> { <span class="kw">return false</span> }
+<span class="cm">// Any diverged copy aborts the entire target root (fail-closed)</span>
+<span class="kw">try</span> Self.<span class="fn">atomicCopyTranscript</span>(from: source.path, to: targetPath)</pre>
+                    <div class="msg-meta">claude-opus · effort: high · 100% offline render · zero external URLs</div>
+                  </div>
+
+                  <div class="composer-mock">
+                    <span>Type a follow-up to resume directly in Ghostty…</span>
+                    <span class="mock-btn-ink">Send ↵</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Sync & Safety Pipeline -->
+          <div role="tabpanel" id="panel-sync" aria-labelledby="tab-sync" hidden="until-found">
+            <div class="mac-window">
+              <div class="mac-titlebar">
+                <div class="traffic-lights" aria-hidden="true">
+                  <span class="tl-red"></span>
+                  <span class="tl-yellow"></span>
+                  <span class="tl-green"></span>
+                </div>
+                <span style="font-weight: 600;">TranscriptSync + Live-CLI Safety Pipeline</span>
+                <span class="pill pill-good">Fail-Closed</span>
+              </div>
+
+              <div class="sync-canvas">
+                <div class="pipeline-steps">
+                  <div class="pipe-step">
+                    <span class="pipe-num">01 / SOURCE</span>
+                    <h3>Select newest readable copy</h3>
+                    <p>Compare transcript timestamp, line count, and mtime across roots; skip unreadable replicas without discarding prior snapshots.</p>
+                  </div>
+                  <div class="pipe-step">
+                    <span class="pipe-num">02 / VERIFY</span>
+                    <h3>Size shortcut &amp; line-prefix check</h3>
+                    <p>Equal-size byte check skips identical copies; older copies must be strict prefixes after stripping trailing <code>last-prompt</code> / <code>mode</code> markers.</p>
+                  </div>
+                  <div class="pipe-step">
+                    <span class="pipe-num">03 / GUARD</span>
+                    <h3>Fail-closed fork rejection</h3>
+                    <p>If any replica in a target root has diverged, abort the entire root with a conflict report — zero writes, zero deletes, no partial state.</p>
+                  </div>
+                  <div class="pipe-step">
+                    <span class="pipe-num">04 / COMMIT</span>
+                    <h3>Atomic swap &amp; cleanup</h3>
+                    <p>Write temp file in target directory, swap via <code>FileManager.replaceItemAt</code>, then prune superseded replicas safely.</p>
+                  </div>
+                </div>
+
+                <div class="safety-banner">
+                  <div class="safety-box">
+                    <strong>Cross-Process Write Lease (<code>flock</code>)</strong>
+                    <p>Destructive deletes and session writes serialize on an exclusive <code>.writes.lock</code> file descriptor released automatically by the kernel if a process exits.</p>
+                  </div>
+                  <div class="safety-box">
+                    <strong>Live-CLI Process Probe (<code>libproc</code>)</strong>
+                    <p>Before purging session files, a read-only <code>proc_listallpids</code> / <code>proc_pidinfo</code> snapshot checks open file descriptors across running processes so active CLI sessions are never yanked.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Storage Matrix -->
+    <section id="storage" aria-labelledby="storage-heading">
+      <div class="section-head">
+        <span class="section-kicker"><span data-i18n="en">Single Source of Truth</span><span data-i18n="zh">唯一事实来源</span></span>
+        <h2 id="storage-heading">
+          <span data-i18n="en">Zero shadow database. Native CLI files stay authoritative.</span>
+          <span data-i18n="zh">不建影子数据库，各家 CLI 原生磁盘文件就是真相源。</span>
+        </h2>
+        <p>
+          <span data-i18n="en">SessionHub never forks your history into a proprietary cloud or SQLite mirror. Every platform adapter speaks the CLI’s own on-disk format with strict read/write boundaries.</span>
+          <span data-i18n="zh">SessionHub 没有云端后端，也不把对话再拷一份进私有库；四家适配器直接按各家 CLI 的原生磁盘格式读取，并严格限定写边界。</span>
+        </p>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="storage-table-caption" class="table-wrapper">
+        <table class="storage-table">
+          <caption id="storage-table-caption">
+            <span data-i18n="en">On-disk sources, write boundaries, and credential isolation per supported CLI</span>
+            <span data-i18n="zh">四家 CLI 的本地数据源、写入边界与登录态位置对照表</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col"><span data-i18n="en">Platform</span><span data-i18n="zh">平台</span></th>
+              <th scope="col"><span data-i18n="en">Native On-Disk Source</span><span data-i18n="zh">原生磁盘数据源</span></th>
+              <th scope="col"><span data-i18n="en">Read / Write Boundary</span><span data-i18n="zh">读写边界</span></th>
+              <th scope="col"><span data-i18n="en">Credentials (On-Demand Quota Only)</span><span data-i18n="zh">凭据读取（仅按需查额度）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Claude Code</th>
+              <td data-label="Native On-Disk Source"><code>~/.claude</code>, <code>~/.claude-*</code> JSONL transcripts + Claude Desktop session index</td>
+              <td data-label="Read / Write Boundary">Read-only browse; explicit fail-closed cross-instance sync, App indexing, and guarded trash purge</td>
+              <td data-label="Credentials">macOS Keychain (<code>Claude Code-credentials</code>)</td>
+            </tr>
+            <tr>
+              <th scope="row">Codex</th>
+              <td data-label="Native On-Disk Source">Highest-version <code>state_N.sqlite</code> merged with <code>rollout-*.jsonl(.zst)</code></td>
+              <td data-label="Read / Write Boundary">Transactional SQLite metadata edits + honest error reporting for auxiliary rollout/global-state sync</td>
+              <td data-label="Credentials"><code>$CODEX_HOME/auth.json</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Grok</th>
+              <td data-label="Native On-Disk Source"><code>$GROK_HOME/sessions/.../updates.jsonl</code> + <code>summary.json</code></td>
+              <td data-label="Read / Write Boundary">Strict read-only browsing over authoritative recovery log (avoids <code>/compact</code>-rewritten history)</td>
+              <td data-label="Credentials"><code>$GROK_HOME/auth.json</code> &amp; <code>config.toml</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Antigravity</th>
+              <td data-label="Native On-Disk Source"><code>conversation_summaries.db</code> + per-session <code>conversations/&lt;id&gt;.db</code></td>
+              <td data-label="Read / Write Boundary">Strict read-only SQLite; deduplicates IDE (<code>antigravity</code>) &amp; CLI (<code>antigravity-cli</code>) by ID</td>
+              <td data-label="Credentials">Keychain (default) or instance OAuth token file</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Deep Architecture -->
+    <section id="architecture" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <span class="section-kicker"><span data-i18n="en">Engineering Under the Hood</span><span data-i18n="zh">底层工程设计</span></span>
+        <h2 id="arch-heading">
+          <span data-i18n="en">Built for concurrent CLI sessions and zero silent data loss</span>
+          <span data-i18n="zh">面向多并发 CLI 会话与零静默丢数据的状态管理</span>
+        </h2>
+      </div>
+
+      <div class="card-grid">
+        <article class="feature-card">
+          <span class="feature-tag">SessionListRefreshState + Gate</span>
+          <h3><span data-i18n="en">Bounded refresh &amp; partial-failure isolation</span><span data-i18n="zh">有界刷新与局部故障隔离</span></h3>
+          <p>
+            <span data-i18n="en">Preserves per-tab filters, selection, and scroll positions in memory with a 30s freshness TTL and in-flight scan coalescing. If one root fails to read, healthy instances still load while only the failed scope retains its prior snapshot with a warning and 30s backoff.</span>
+            <span data-i18n="zh">在窗口内记住每家页面的筛选、选中与阅读位置，30 秒内切回直接复用并合并在途扫描。某个实例读失败时健康实例照常显示，仅失败范围保留旧快照并退避 30 秒重试。</span>
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">TranscriptNewMessageTracker</span>
+          <h3><span data-i18n="en">Viewport-aware live tail updates</span><span data-i18n="zh">不打断阅读的增量尾部追踪</span></h3>
+          <p>
+            <span data-i18n="en">Refreshing inspects the currently open transcript for appended turns and tracks unseen message batches against the WebView’s viewport generation, showing an unobtrusive “N new messages” jump pill without yanking scroll position.</span>
+            <span data-i18n="zh">刷新时顺带检查当前打开的会话是否有新消息，按 WebView 视口代数追踪未读批次，在底部提示「N 条新消息」供一键跳转，不强行重置滚动位置。</span>
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">TerminalSlotDispatcher</span>
+          <h3><span data-i18n="en">Env-scrubbed terminal handoff</span><span data-i18n="zh">隔离环境变量的干净终端交接</span></h3>
+          <p>
+            <span data-i18n="en">Never wraps or proxies your CLI PTY. Scrubs inherited session env vars and injects explicit instance roots into Terminal, iTerm2, Ghostty, WezTerm, kitty, Herdr, or Rex — using per-slot Terminal profiles with kernel PID start-time race checks instead of AppleScript <code>do script</code>.</span>
+            <span data-i18n="zh">不劫持 CLI 的 PTY，先清掉继承的会话环境变量，再显式注入实例目录交给所选终端启动；系统 Terminal 采用按槽位描述文件 + 内核进程启动时间防抢占校验，彻底避开 AppleScript <code>do script</code>。</span>
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">Offline WKWebView + CZstd</span>
+          <h3><span data-i18n="en">100% offline rendering &amp; zstd decoding</span><span data-i18n="zh">纯离线渲染与 zstd 流式解码</span></h3>
+          <p>
+            <span data-i18n="en">Syntax highlighting (Shiki 4.5, 26 languages, 24 themes) and Mermaid 11.17 diagram rendering run completely offline from bundled assets with zero external URLs. Compressed Codex rollouts decode locally via an embedded C zstd module.</span>
+            <span data-i18n="zh">代码着色（内置 Shiki 4.5、26 种语言）与 Mermaid 11.17 绘图完全离线运行，零外链请求；Codex 压缩归档通过内嵌 C zstd 模块本地直接解码。</span>
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">SessionTrashWriteLease + Probe</span>
+          <h3><span data-i18n="en">Cross-process locks &amp; open-FD guards</span><span data-i18n="zh">跨进程文件锁与句柄探测</span></h3>
+          <p>
+            <span data-i18n="en">Writes and permanent purges coordinate across SessionHub processes via exclusive <code>flock</code> leases, while a read-only <code>libproc</code> probe checks open file descriptors so files belonging to an active CLI process are never deleted out from under it.</span>
+            <span data-i18n="zh">写操作与清空废纸篓通过跨进程排他 <code>flock</code> 串行化；删文件前通过只读 <code>libproc</code> 检查本机进程打开的文件句柄，避免把正在运行的 CLI 会话文件抽走。</span>
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <span class="feature-tag">SessionHubKit (Zero UI)</span>
+          <h3><span data-i18n="en">Headless pure-Swift domain core</span><span data-i18n="zh">零 UI 依赖的纯 Swift 领域内核</span></h3>
+          <p>
+            <span data-i18n="en">All parsing, sync, refresh, quota, and launcher logic lives in <code>SessionHubKit</code> with zero SwiftUI/AppKit/WebKit imports. Every OS side effect sits behind <code>SystemActions</code> protocols, enabling 3,700+ deterministic tests with no-op stubs.</span>
+            <span data-i18n="zh">全部解析、同步、刷新、额度与启动逻辑都收口在零 UI 依赖的 <code>SessionHubKit</code> 中，系统副作用全部封装在 <code>SystemActions</code> 协议之后，支撑 3,700+ 确定性单元测试。</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Roadmap & Autonomous Agent Track -->
+    <section id="roadmap" aria-labelledby="roadmap-heading">
+      <div class="section-head">
+        <span class="section-kicker"><span data-i18n="en">Road to Public v1.0</span><span data-i18n="zh">v1.0 公开版路线图</span></span>
+        <h2 id="roadmap-heading">
+          <span data-i18n="en">Shipping v1.0 &amp; Autonomous Engineering Track (with Devin)</span>
+          <span data-i18n="zh">迈向 v1.0 公开直装版与 Devin 协同开发计划</span>
+        </h2>
+        <p>
+          <span data-i18n="en">Because <code>SessionHubKit</code> is headless pure Swift with strict protocol boundaries, SessionHub is split cleanly between human macOS UI/profiling craft and autonomous agent-owned PR streams:</span>
+          <span data-i18n="zh">得益于 <code>SessionHubKit</code> 干净的无头纯 Swift 分层与协议边界，日常开发可以清晰拆分：人工专注 macOS 交互质感与性能剖析，Devin 负责可自动化验证的独立模块 PR：</span>
+        </p>
+      </div>
+
+      <div class="roadmap-box">
+        <div class="roadmap-grid">
+          <article class="roadmap-item">
+            <div class="roadmap-item-head">
+              <h3><span data-i18n="en">1. New CLI Adapters &amp; Schema Maintenance</span><span data-i18n="zh">1. 新增 CLI 适配与 Schema 维护</span></h3>
+              <span class="pill pill-warm">Devin-Owned</span>
+            </div>
+            <p>
+              <span data-i18n="en">Keep Claude/Codex/Grok/Antigravity parsers synced with upstream format drift via fixture suites, and add first-class adapters for additional agent CLIs (OpenCode, Gemini CLI, Devin CLI) under <code>SessionHubKit</code>.</span>
+              <span data-i18n="zh">通过 fixture 回归套件持续跟进四家上游格式演进，并按统一契约扩展 OpenCode、Gemini CLI、Devin CLI 等新平台适配。</span>
+            </p>
+          </article>
+
+          <article class="roadmap-item">
+            <div class="roadmap-item-head">
+              <h3><span data-i18n="en">2. Transcript Feature Parity &amp; Diff Tools</span><span data-i18n="zh">2. 转录能力对齐与冲突差异工具</span></h3>
+              <span class="pill pill-warm">Devin-Owned</span>
+            </div>
+            <p>
+              <span data-i18n="en">Implement structured tool-call timeline extraction and inline image parsing for Antigravity transcripts, plus cross-instance conflict diff inspection on top of <code>TranscriptSync</code>.</span>
+              <span data-i18n="zh">为 Antigravity 补齐执行过程时间线与内联图片解析，并在 <code>TranscriptSync</code> 上扩展跨实例冲突差异预览。</span>
+            </p>
+          </article>
+
+          <article class="roadmap-item">
+            <div class="roadmap-item-head">
+              <h3><span data-i18n="en">3. Full-Suite Flake &amp; Fault-Injection Hardening</span><span data-i18n="zh">3. 全量测试收敛与故障注入加固</span></h3>
+              <span class="pill pill-warm">Devin-Owned</span>
+            </div>
+            <p>
+              <span data-i18n="en">Eliminate remaining sandbox/timing flakes across 3,700+ tests and expand fault-injection coverage on <code>TranscriptSync</code>, <code>SessionTrashPurger</code>, and <code>TerminalSlotDispatcher</code>.</span>
+              <span data-i18n="zh">收清 3,700+ 测试中的时序与沙箱不稳定项，针对同步、清理与终端槽位分发补齐故障注入与闭环审查。</span>
+            </p>
+          </article>
+
+          <article class="roadmap-item">
+            <div class="roadmap-item-head">
+              <h3><span data-i18n="en">4. Direct Distribution Signing &amp; Notarization CI</span><span data-i18n="zh">4. 直装版签名、公证与发布流水线</span></h3>
+              <span class="pill pill-good">v1.0 Release Gate</span>
+            </div>
+            <p>
+              <span data-i18n="en">Upgrade <code>Scripts/build-app.sh</code> to repeatable Developer ID signing, Apple notarization/stapling, DMG/ZIP artifacts, Sparkle appcast generation, and automated offline bundle license verification.</span>
+              <span data-i18n="zh">将 <code>Scripts/build-app.sh</code> 升级为标准对外发布流水线：Developer ID 签名、Apple 公证、DMG/ZIP 与 Sparkle 更新清单，以及离线依赖许可证自动校验。</span>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color: var(--fg);">SessionHub</strong> · Built by <a href="https://github.com/Dilrvvr" target="_blank" rel="noopener noreferrer" style="color: var(--fg); text-decoration: underline;">@Dilrvvr</a>
+        <div style="margin-top: 6px; max-width: 56ch;">
+          <span data-i18n="en">Privacy: local builds send zero telemetry. Distribution builds include an opt-out anonymous daily active counter only — never paths, transcripts, credentials, or account info.</span>
+          <span data-i18n="zh">隐私承诺：源码构建零上报；对外直装版仅含可随时关闭的每日一次匿名活跃计数，绝不上传路径、会话内容、凭据或账号信息。</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">
+          <span data-i18n="en">Other Shipped Projects</span>
+          <span data-i18n="zh">作者的其他项目</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://apps.apple.com/app/id1458123066" target="_blank" rel="noopener noreferrer">Afiles (iOS App Store)</a>
+          <a href="https://github.com/Dilrvvr/JKAlertX" target="_blank" rel="noopener noreferrer">JKAlertX (GitHub)</a>
+          <a href="https://github.com/Dilrvvr" target="_blank" rel="noopener noreferrer">All Repos</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Bilingual EN / ZH switch
+      var html = document.documentElement;
+      var langBtn = document.getElementById("lang-toggle");
+      var savedLang = null;
+      try { savedLang = localStorage.getItem("sessionhub-preview-lang"); } catch (e) {}
+      var initialLang = savedLang === "zh" || savedLang === "en"
+        ? savedLang
+        : ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+      html.dataset.lang = initialLang;
+      html.lang = initialLang === "zh" ? "zh-Hans" : "en";
+
+      langBtn.addEventListener("click", function () {
+        var next = html.dataset.lang === "zh" ? "en" : "zh";
+        html.dataset.lang = next;
+        html.lang = next === "zh" ? "zh-Hans" : "en";
+        try { localStorage.setItem("sessionhub-preview-lang", next); } catch (e) {}
+      });
+
+      // 2. Two-state dark mode toggle (follows modern-web-guidance `dark-mode-toggle`)
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var themeBtn = document.getElementById("theme-toggle");
+      var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function applyScheme(value) {
+        meta.content = value === "light" || value === "dark" ? value : "light dark";
+      }
+
+      themeBtn.addEventListener("click", function () {
+        var stored = null;
+        try { stored = localStorage.getItem("color-scheme"); } catch (e) {}
+        var systemScheme = darkQuery.matches ? "dark" : "light";
+        var currentRendered = stored === "light" || stored === "dark" ? stored : systemScheme;
+        var target = currentRendered === "dark" ? "light" : "dark";
+
+        if (target === systemScheme) {
+          try { localStorage.removeItem("color-scheme"); } catch (e) {}
+          applyScheme("light dark");
+        } else {
+          try { localStorage.setItem("color-scheme", target); } catch (e) {}
+          applyScheme(target);
+        }
+      });
+
+      window.addEventListener("storage", function (event) {
+        if (event.key === "color-scheme") {
+          applyScheme(event.newValue);
+        }
+      });
+
+      // 3. Accessible tabbed preview with roving focus & beforematch find-in-page sync
+      var tablist = document.querySelector('[role="tablist"]');
+      var tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      var panels = tabs.map(function (tab) {
+        return document.querySelector('[role="tabpanel"][aria-labelledby="' + tab.id + '"]');
+      });
+
+      function selectTab(targetTab, moveFocus) {
+        tabs.forEach(function (tab, index) {
+          var isSelected = tab === targetTab;
+          tab.setAttribute("aria-selected", String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          var panel = panels[index];
+          if (isSelected) {
+            panel.removeAttribute("hidden");
+            panel.tabIndex = 0;
+          } else {
+            panel.hidden = "until-found";
+            panel.removeAttribute("tabindex");
+          }
+        });
+        targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+        if (moveFocus) {
+          targetTab.focus();
+        }
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          selectTab(tab, false);
+        });
+      });
+
+      tablist.addEventListener("keydown", function (event) {
+        var currentIndex = tabs.indexOf(document.activeElement);
+        if (currentIndex === -1) return;
+        var nextIndex = null;
+        if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        if (nextIndex !== null) {
+          event.preventDefault();
+          selectTab(tabs[nextIndex], true);
+        }
+      });
+
+      panels.forEach(function (panel, index) {
+        panel.addEventListener("beforematch", function () {
+          selectTab(tabs[index], false);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
